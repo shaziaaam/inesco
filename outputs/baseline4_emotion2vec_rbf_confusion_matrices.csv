@@ -1,0 +1,16 @@
+fold,true,happiness,anger,sadness
+fcim,happiness,204,6,1
+fcim,anger,21,166,2
+fcim,sadness,11,12,176
+fyat,happiness,185,5,21
+fyat,anger,14,154,22
+fyat,sadness,10,4,185
+mbaz,happiness,181,27,3
+mbaz,anger,5,184,1
+mbaz,sadness,25,27,147
+mdpa,happiness,187,17,7
+mdpa,anger,0,190,0
+mdpa,sadness,18,23,158
+POOLED,happiness,757,55,32
+POOLED,anger,40,694,25
+POOLED,sadness,64,66,666

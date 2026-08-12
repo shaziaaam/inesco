@@ -31,6 +31,9 @@ MODELS = {
     # ASR-finetuned (Wav2Vec2ForCTC) checkpoint: Wav2Vec2Model loads the encoder
     # and drops the CTC head (a "weights not used: lm_head" warning is expected).
     "xlsr_id": (Wav2Vec2Model, config.XLSR_ID_MODEL),
+    # XLSR-53 large WITHOUT language fine-tuning — R1.5 control for separating
+    # model-size effect from Indonesian language adaptation effect.
+    "xlsr_53": (Wav2Vec2Model, config.XLSR_53_MODEL),
 }
 
 

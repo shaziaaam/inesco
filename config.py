@@ -50,6 +50,7 @@ WAV2VEC2_MODEL = "facebook/wav2vec2-base"        # self-supervised, non-ASR-fine
 HUBERT_MODEL = "facebook/hubert-base-ls960"      # self-supervised, non-ASR-finetuned
 EMOTION2VEC_MODEL = "iic/emotion2vec_base"       # base, apple-to-apple with base SSL
 XLSR_ID_MODEL = "indonesian-nlp/wav2vec2-large-xlsr-indonesian"  # xlsr-53 large, Indonesian ASR-finetuned, 1024-d
+XLSR_53_MODEL = "facebook/wav2vec2-large-xlsr-53"                # xlsr-53 large, NO language FT, 1024-d (R1.5 control)
 
 # --- Baseline 5: MFCC + CNN -------------------------------------------------
 # SEPARATE deep-learning baseline (trained end-to-end), NOT part of the frozen
