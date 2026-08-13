@@ -19,13 +19,13 @@ PANELS = [
 
 
 def pooled_confusion(name):
-    cmf = pd.read_csv(config.OUTPUT_DIR / f"{name}_confusion_matrices.csv")
+    cmf = pd.read_csv(config.baseline_dir(name) / f"{name}_confusion_matrices.csv")
     pooled = cmf[cmf["fold"] == "POOLED"].set_index("true")[EMOS]
     return pooled.loc[EMOS].to_numpy()
 
 
 def pooled_uar(name):
-    summary = pd.read_csv(config.OUTPUT_DIR / f"{name}_summary.csv", index_col=0)
+    summary = pd.read_csv(config.baseline_dir(name) / f"{name}_summary.csv", index_col=0)
     return summary.loc["pooled_uar"].iloc[0]
 
 
@@ -47,5 +47,7 @@ for ax, (name, label, rank) in zip(axes, PANELS):
     ax.set_title(f"({letter}) {label} ({rank}, UAR={uar*100:.1f}%)", fontsize=10)
 
 plt.tight_layout()
-plt.savefig("outputs/confusion_matrix_comparison.png", dpi=200, bbox_inches="tight")
-print("saved outputs/confusion_matrix_comparison.png")
+config.FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+dest = config.FIGURES_DIR / "confusion_matrix_comparison.png"
+plt.savefig(dest, dpi=200, bbox_inches="tight")
+print(f"saved {dest}")

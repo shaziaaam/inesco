@@ -44,12 +44,19 @@ BASELINES = {
 
 
 def load_per_fold(name: str, metric: str) -> np.ndarray | None:
-    """Load per-fold metric values from a baseline's per_fold_results.csv."""
-    path = config.OUTPUT_DIR / f"{name}_per_fold_results.csv"
-    if not path.exists():
-        # Also check results/ subdirectory
-        path = config.RESULTS_DIR / f"{name}_per_fold_results.csv"
-    if not path.exists():
+    """Load per-fold metric values from a baseline's per_fold_results.csv.
+
+    Primary location: outputs/baselines/<name>/<name>_per_fold_results.csv.
+    Legacy fallbacks kept for backward compatibility with older runs whose
+    outputs were emitted directly under outputs/ or outputs/results/.
+    """
+    candidates = [
+        config.baseline_dir(name) / f"{name}_per_fold_results.csv",
+        config.OUTPUT_DIR / f"{name}_per_fold_results.csv",
+        config.OUTPUT_DIR / "results" / f"{name}_per_fold_results.csv",
+    ]
+    path = next((p for p in candidates if p.exists()), None)
+    if path is None:
         return None
     df = pd.read_csv(path)
     if metric not in df.columns:
@@ -200,7 +207,8 @@ def main() -> None:
             print(f"  vs {r['baseline_B']:<14} Cohen's d = {r['cohens_d']:>+.2f}  ({interp})")
 
     # ── Save results ──────────────────────────────────────────────────────
-    out_path = config.OUTPUT_DIR / f"significance_tests_{args.metric}.csv"
+    config.GENERAL_DIR.mkdir(parents=True, exist_ok=True)
+    out_path = config.GENERAL_DIR / f"significance_tests_{args.metric}.csv"
     results.to_csv(out_path, index=False)
     print(f"\n[OK] Results saved to {out_path}")
 

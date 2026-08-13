@@ -19,13 +19,28 @@ DATASET_ROOT = (
     / "INESCO Dataset"
 )
 OUTPUT_DIR = PROJECT_ROOT / "outputs"
-RESULTS_DIR = OUTPUT_DIR / "results"
 MANIFEST_CSV = OUTPUT_DIR / "manifest.csv"
+
+# outputs/ subfolders — one file location per concern:
+#   features/  cached feature tables (input to LOSO)
+#   baselines/ per-baseline outputs (main + rbf + mlp) under baselines/<name>/
+#   general/   cross-baseline aggregates (sensitivity sweeps, significance,
+#              computational cost)
+#   figures/   paper figures
+FEATURES_DIR  = OUTPUT_DIR / "features"
+BASELINES_DIR = OUTPUT_DIR / "baselines"
+GENERAL_DIR   = OUTPUT_DIR / "general"
+FIGURES_DIR   = OUTPUT_DIR / "figures"
 
 
 def features_csv(name: str) -> Path:
     """Path of the cached feature table for a given extractor name."""
-    return OUTPUT_DIR / f"features_{name}.csv"
+    return FEATURES_DIR / f"features_{name}.csv"
+
+
+def baseline_dir(name: str) -> Path:
+    """Per-baseline output directory (e.g. baselines/baseline1_egemaps/)."""
+    return BASELINES_DIR / name
 
 
 # --- Labels / speakers (from the INESCO file-naming guideline) -------------
@@ -50,7 +65,11 @@ WAV2VEC2_MODEL = "facebook/wav2vec2-base"        # self-supervised, non-ASR-fine
 HUBERT_MODEL = "facebook/hubert-base-ls960"      # self-supervised, non-ASR-finetuned
 EMOTION2VEC_MODEL = "iic/emotion2vec_base"       # base, apple-to-apple with base SSL
 XLSR_ID_MODEL = "indonesian-nlp/wav2vec2-large-xlsr-indonesian"  # xlsr-53 large, Indonesian ASR-finetuned, 1024-d
-XLSR_53_MODEL = "facebook/wav2vec2-large-xlsr-53"                # xlsr-53 large, NO language FT, 1024-d (R1.5 control)
+# R1.5 control: HuBERT-architecture multilingual model whose pretraining
+# includes Indonesian (Common Voice + VoxLingua/VoxPopuli). Same size/arch as
+# HuBERT-base, so vs HuBERT-base (English-only) it isolates the effect of
+# Indonesian-inclusive multilingual pretraining on SER.
+MHUBERT_147_MODEL = "utter-project/mHuBERT-147"                  # HuBERT base, 147-lang pretraining, 768-d
 
 # --- Baseline 5: MFCC + CNN -------------------------------------------------
 # SEPARATE deep-learning baseline (trained end-to-end), NOT part of the frozen

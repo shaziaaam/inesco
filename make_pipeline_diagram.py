@@ -1,9 +1,11 @@
-"""Generate outputs/pipeline_diagram.png showing the experiment pipeline."""
+"""Generate outputs/figures/pipeline_diagram.png showing the experiment pipeline."""
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
 from matplotlib.lines import Line2D
+
+import config
 
 BLUE_FILL, BLUE_EDGE = "#dceafb", "#3f7fc9"
 GREEN_FILL, GREEN_EDGE = "#d7f2e6", "#22945f"
@@ -115,5 +117,7 @@ for label, fill, edge in legend_items:
     lx += 0.9 + len(label) * 0.135
 
 plt.tight_layout()
-plt.savefig("outputs/pipeline_diagram.png", dpi=210, bbox_inches="tight")
-print("saved outputs/pipeline_diagram.png")
+config.FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+dest = config.FIGURES_DIR / "pipeline_diagram.png"
+plt.savefig(dest, dpi=210, bbox_inches="tight")
+print(f"saved {dest}")

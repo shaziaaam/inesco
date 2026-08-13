@@ -26,7 +26,7 @@ BASELINES = {
     "hubert": ("hubert", "baseline3_hubert", False),
     "emotion2vec": ("emotion2vec", "baseline4_emotion2vec", False),
     "xlsr_id": ("xlsr_id", "baseline6_xlsr_id", False),
-    "xlsr_53": ("xlsr_53", "baseline7_xlsr_53", False),
+    "mhubert147": ("mhubert147", "baseline7_mhubert147", False),
 }
 
 

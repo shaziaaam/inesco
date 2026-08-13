@@ -33,7 +33,13 @@ from sklearn.svm import LinearSVC
 import config
 
 # ── C values to sweep ─────────────────────────────────────────────────────
-C_VALUES = [0.001, 0.01, 0.1, 1.0, 10.0]
+# Extended range: several baselines' UAR was still improving at the edge of
+# the original {0.001..10.0} grid (wav2vec2/HuBERT/emotion2vec trending up
+# toward the low end, eGeMAPS trending up toward the high end), so the true
+# optimum wasn't bracketed. Widened to match the eGeMAPS paper's low end
+# (Eyben et al. 2016 sweep down to 2.5e-5) and the common {1,10,100,1000}
+# high-end convention.
+C_VALUES = [0.00001, 0.0001, 0.001, 0.01, 0.1, 1.0, 10.0, 100.0]
 
 BASELINES = {
     "egemaps":    ("egemaps",    "baseline1_egemaps"),
@@ -41,7 +47,7 @@ BASELINES = {
     "hubert":     ("hubert",     "baseline3_hubert"),
     "emotion2vec":("emotion2vec","baseline4_emotion2vec"),
     "xlsr_id":    ("xlsr_id",    "baseline6_xlsr_id"),
-    "xlsr_53":    ("xlsr_53",    "baseline7_xlsr_53"),
+    "mhubert147": ("mhubert147", "baseline7_mhubert147"),
 }
 
 
@@ -86,11 +92,11 @@ def run_loso_c(df: pd.DataFrame, name: str, c_val: float) -> dict:
         "baseline": name,
         "C": c_val,
         "accuracy_mean": np.mean(fold_accs),
-        "accuracy_std": np.std(fold_accs),
+        "accuracy_std": np.std(fold_accs, ddof=1),
         "macro_f1_mean": np.mean(fold_f1s),
-        "macro_f1_std": np.std(fold_f1s),
+        "macro_f1_std": np.std(fold_f1s, ddof=1),
         "uar_mean": np.mean(fold_uars),
-        "uar_std": np.std(fold_uars),
+        "uar_std": np.std(fold_uars, ddof=1),
         "pooled_accuracy": pooled_acc,
         "pooled_macro_f1": pooled_f1,
         "pooled_uar": pooled_uar,
@@ -126,7 +132,8 @@ def main() -> None:
 
     # ── Save results ──────────────────────────────────────────────────────
     results_df = pd.DataFrame(all_results)
-    out_path = config.OUTPUT_DIR / "sensitivity_c_sweep.csv"
+    config.GENERAL_DIR.mkdir(parents=True, exist_ok=True)
+    out_path = config.GENERAL_DIR / "sensitivity_c_sweep.csv"
     results_df.to_csv(out_path, index=False)
     print(f"\n[OK] Full results saved to {out_path}")
 

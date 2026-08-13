@@ -168,23 +168,24 @@ def report_loso(name, y, preds, groups, coefs=None, feat_cols=None) -> dict:
     print("\n" + classification_report(y, preds, labels=emos, digits=3))
 
     # --- Write outputs -----------------------------------------------------
-    config.RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    fold_df.to_csv(config.RESULTS_DIR / f"{name}_per_fold_results.csv", index=False)
+    out_dir = config.baseline_dir(name)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    fold_df.to_csv(out_dir / f"{name}_per_fold_results.csv", index=False)
 
     summary = fold_df[metric_cols].agg(["mean", "std"]).T
     summary.index.name = "metric"
     summary.loc["pooled_accuracy"] = [pooled_acc, np.nan]
     summary.loc["pooled_macro_f1"] = [pooled_f1, np.nan]
     summary.loc["pooled_uar"] = [pooled_uar, np.nan]
-    summary.to_csv(config.RESULTS_DIR / f"{name}_summary.csv")
+    summary.to_csv(out_dir / f"{name}_summary.csv")
 
     pooled_cm = confusion_matrix(y, preds, labels=emos)
     pooled_frame = pd.DataFrame(pooled_cm, index=emos, columns=emos).reset_index(names="true")
     pooled_frame.insert(0, "fold", "POOLED")
     pd.concat(cm_frames + [pooled_frame], ignore_index=True).to_csv(
-        config.RESULTS_DIR / f"{name}_confusion_matrices.csv", index=False)
+        out_dir / f"{name}_confusion_matrices.csv", index=False)
 
-    _plot_confusion(pooled_cm, name, pooled_acc)
+    _plot_confusion(pooled_cm, name, pooled_acc, out_dir)
 
     if coefs and feat_cols:
         mean_abs = np.mean(coefs, axis=0)               # (n_classes, n_features)
@@ -192,13 +193,13 @@ def report_loso(name, y, preds, groups, coefs=None, feat_cols=None) -> dict:
         for i, e in enumerate(emos):
             imp[f"w_{e}"] = mean_abs[i]
         imp.sort_values("importance", ascending=False).to_csv(
-            config.RESULTS_DIR / f"{name}_feature_importance.csv", index=False)
+            out_dir / f"{name}_feature_importance.csv", index=False)
 
-    print(f"[{name}] results written to {config.RESULTS_DIR}")
+    print(f"[{name}] results written to {out_dir}")
     return {"accuracy": pooled_acc, "macro_f1": pooled_f1, "uar": pooled_uar}
 
 
-def _plot_confusion(cm: np.ndarray, name: str, acc: float) -> None:
+def _plot_confusion(cm: np.ndarray, name: str, acc: float, out_dir) -> None:
     cm_norm = cm / cm.sum(axis=1, keepdims=True)
     plt.figure(figsize=(5.2, 4.4))
     sns.heatmap(cm_norm, annot=True, fmt=".2f", cmap="Blues", vmin=0, vmax=1,
@@ -208,5 +209,5 @@ def _plot_confusion(cm: np.ndarray, name: str, acc: float) -> None:
     plt.ylabel("True")
     plt.title(f"{name}\nPooled LOSO, accuracy={acc:.3f}")
     plt.tight_layout()
-    plt.savefig(config.RESULTS_DIR / f"{name}_confusion_matrix.png", dpi=150)
+    plt.savefig(out_dir / f"{name}_confusion_matrix.png", dpi=150)
     plt.close()
