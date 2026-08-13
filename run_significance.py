@@ -39,7 +39,7 @@ BASELINES = {
     "hubert":     "baseline3_hubert",
     "emotion2vec":"baseline4_emotion2vec",
     "xlsr_id":    "baseline6_xlsr_id",
-    # "xlsr_53":  "baseline7_xlsr_53",  # uncomment after running extraction
+    "mhubert147": "baseline7_mhubert147",
 }
 
 
